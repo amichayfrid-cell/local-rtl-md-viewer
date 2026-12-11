@@ -1,8 +1,22 @@
 # Local RTL Markdown Viewer
 
-A lightweight, zero-dependency local Markdown viewer for Windows built specifically for mixed **Hebrew/Arabic (RTL) + English (LTR)** technical documentation.
+A lightweight, zero-dependency local Markdown viewer for Windows built specifically for mixed **Hebrew/Arabic (RTL) + English (LTR)** technical documentation — and **specifically optimized for Google Antigravity generated Markdown files and artifacts**.
 
 Opens `.md` files instantaneously in your default browser without launching a heavy IDE, and automatically shuts itself down 1 minute after the last tab is closed.
+
+<div dir="rtl">
+
+## בעברית — מציג Markdown מקומי קל משקל ל-Windows
+
+מציג `.md` מקומי, מהיר וללא תלויות (`node_modules`), שפותח ומוטב במיוחד עבור **קבצי ה-Markdown והתוצרים של Google Antigravity** (ובכלל למסמכים טכניים המשלבים עברית ואנגלית):
+
+* **עברית / RTL חכמה אוטומטית** לכל פסקה, כותרת, רשימה וטבלה (בלי שמונחי קוד באנגלית יהפכו את השורה), כולל מתג החלפה מהיר `אוטו / RTL / LTR`.
+* **תמיכה מלאה בפורמט התוצרים של Antigravity:** התראות GitHub (`[!NOTE]`, `[!TIP]`, `[!WARNING]` וכו'), תרשימי **Mermaid**, נוסחאות **KaTeX**, קישורים מקומיים בין קבצי `.md` (`file:///` ויחסיים) ותמונות מקומיות.
+* **גישה מהירה לתוצרי Antigravity:** דף הבית מציג אוטומטית את קבצי ה-`.md` האחרונים מתיקיית ה-Artifacts של Antigravity.
+* **קל משקל במיוחד:** עולה רק בלחיצה על קובץ, מרענן אוטומטית בעת עריכה (Live Reload), ונכבה אוטומטית דקה אחרי סגירת הלשונית האחרונה.
+* **תואם Windows 11 Smart App Control** ללא הרשאות מנהל.
+
+</div>
 
 ## Features
 
