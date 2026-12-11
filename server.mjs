@@ -28,8 +28,12 @@ const STATIC_MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
 };
 
 let lastActivity = Date.now();
@@ -220,10 +224,18 @@ const server = http.createServer((req, res) => {
     return serveStaticFile(res, path.join(PUBLIC_DIR, 'viewer.html'), 'text/html; charset=utf-8');
   }
 
-  if (pathname.startsWith('/static/')) {
-    const rel = path.basename(pathname.slice('/static/'.length));
-    const target = path.join(PUBLIC_DIR, rel);
-    const ext = path.extname(rel).toLowerCase();
+  if (pathname.startsWith('/static/') || pathname.startsWith('/vendor/')) {
+    const isVendor = pathname.startsWith('/vendor/');
+    const prefix = isVendor ? '/vendor/' : '/static/';
+    const rel = pathname.slice(prefix.length);
+    const baseDir = isVendor ? path.join(PUBLIC_DIR, 'vendor') : PUBLIC_DIR;
+    const target = path.resolve(baseDir, rel);
+    // Prevent path traversal outside baseDir
+    if (!target.startsWith(baseDir + path.sep) && target !== baseDir) {
+      res.writeHead(403);
+      return res.end('Forbidden');
+    }
+    const ext = path.extname(target).toLowerCase();
     const mime = STATIC_MIME_TYPES[ext];
     if (!mime) {
       res.writeHead(404);

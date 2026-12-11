@@ -13,6 +13,7 @@ Opens `.md` files instantaneously in your default browser without launching a he
 * **עברית / RTL חכמה אוטומטית** לכל פסקה, כותרת, רשימה וטבלה (בלי שמונחי קוד באנגלית יהפכו את השורה), כולל מתג החלפה מהיר `אוטו / RTL / LTR`.
 * **תמיכה מלאה בפורמט התוצרים של Antigravity:** התראות GitHub (`[!NOTE]`, `[!TIP]`, `[!WARNING]` וכו'), תרשימי **Mermaid**, נוסחאות **KaTeX**, קישורים מקומיים בין קבצי `.md` (`file:///` ויחסיים) ותמונות מקומיות.
 * **גישה מהירה לתוצרי Antigravity:** דף הבית מציג אוטומטית את קבצי ה-`.md` האחרונים מתיקיית ה-Artifacts של Antigravity.
+* **100% אופליין (אפס תלות ברשת):** כל הספריות והפונטים (Marked, Highlight.js, KaTeX, Mermaid, DOMPurify) ארוזים מקומית — אפס בקשות CDN או Google Fonts. Mermaid נטען בעצלנות רק כשיש תרשים במסמך.
 * **קל משקל במיוחד:** עולה רק בלחיצה על קובץ, מרענן אוטומטית בעת עריכה (Live Reload), ונכבה אוטומטית דקה אחרי סגירת הלשונית האחרונה.
 * **תואם Windows 11 Smart App Control** ללא הרשאות מנהל.
 
@@ -29,6 +30,7 @@ Opens `.md` files instantaneously in your default browser without launching a he
   - **KaTeX** math (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`)
 - **Local Links & Images:** Clickable links to other `.md` files (`file:///`, absolute Windows paths, relative `./` & `../` paths) and local embedded images.
 - **Live Reload:** Automatically refreshes when the file changes on disk (SSE + `fs.watch`).
+- **100% Offline:** All libraries and math fonts (`marked`, `highlight.js`, `katex`, `mermaid`, `DOMPurify`) are bundled locally in `public/vendor/` — zero external CDN or Google Fonts requests. Mermaid is lazy-loaded only when a document contains a diagram.
 - **Ultra-Lightweight:** Zero `npm` dependencies, starts on demand in ~0.2s, auto-exits 1 minute after the last viewer tab is closed.
 - **Windows Integration:** Right-click context menu (**"פתח ב-MD Viewer"**) and "Open With" registration using Microsoft-signed `wscript.exe` (no admin privileges required, compatible with Windows 11 Smart App Control).
 

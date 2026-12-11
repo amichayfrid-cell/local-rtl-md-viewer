@@ -95,12 +95,29 @@ window.addEventListener('storage', (e) => {
   }
 });
 
-// --- Safe HTML insertion (Native Sanitizer API with DOMPurify fallback) ---
+let mermaidPromise = null;
+
+function loadLocalScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+// --- Safe HTML insertion (Native Sanitizer API with local DOMPurify fallback) ---
 async function loadDOMPurify() {
-  domPurifyPromise ??= import('https://cdn.jsdelivr.net/npm/dompurify@3.2.2/dist/purify.es.mjs').then(
-    (m) => m.default ?? m
-  );
+  if (window.DOMPurify) return window.DOMPurify;
+  domPurifyPromise ??= loadLocalScript('/vendor/purify.min.js').then(() => window.DOMPurify);
   return domPurifyPromise;
+}
+
+async function ensureMermaid() {
+  if (window.mermaid) return window.mermaid;
+  mermaidPromise ??= loadLocalScript('/vendor/mermaid.min.js').then(() => window.mermaid);
+  return mermaidPromise;
 }
 
 async function safeSetHTML(el, html) {
@@ -420,11 +437,14 @@ async function renderMermaidAndMath(root) {
   }
 
   const mermaidNodes = root.querySelectorAll('.mermaid');
-  if (mermaidNodes.length && window.mermaid) {
+  if (mermaidNodes.length) {
     try {
-      const theme = getEffectiveTheme() === 'dark' ? 'dark' : 'default';
-      window.mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
-      await window.mermaid.run({ nodes: mermaidNodes });
+      const mermaidLib = await ensureMermaid();
+      if (mermaidLib) {
+        const theme = getEffectiveTheme() === 'dark' ? 'dark' : 'default';
+        mermaidLib.initialize({ startOnLoad: false, theme, securityLevel: 'strict' });
+        await mermaidLib.run({ nodes: mermaidNodes });
+      }
     } catch (err) {
       console.warn('Mermaid render warning:', err);
     }
