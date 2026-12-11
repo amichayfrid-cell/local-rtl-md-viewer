@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>MD Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="/static/viewer.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-group topbar-start">
+      <button id="btn-toc" class="icon-btn" title="תוכן עניינים" aria-label="תוכן עניינים" aria-expanded="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h12M4 18h8"/>
+        </svg>
+      </button>
+      <a href="/" class="brand-btn" title="דף הבית וקבצים אחרונים">
+        <span class="brand-badge">MD</span>
+      </a>
+      <div class="file-meta" id="file-meta">
+        <span class="file-name" id="file-name">מציג Markdown מקומי</span>
+        <span class="live-dot" id="live-dot" title="ריענון אוטומטי פעיל" hidden></span>
+      </div>
+    </div>
+
+    <div class="topbar-group topbar-end">
+      <div class="segmented" role="group" aria-label="כיוון טקסט">
+        <button type="button" class="seg-btn" data-dir-mode="auto" title="זיהוי אוטומטי לכל פסקה">אוטו</button>
+        <button type="button" class="seg-btn" data-dir-mode="rtl" title="כפיית ימין לשמאל">RTL</button>
+        <button type="button" class="seg-btn" data-dir-mode="ltr" title="כפיית שמאל לימין">LTR</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <button id="btn-font-dec" class="icon-btn" title="הקטן גופן" aria-label="הקטן גופן">A-</button>
+      <button id="btn-font-inc" class="icon-btn" title="הגדל גופן" aria-label="הגדל גופן">A+</button>
+      <button id="btn-width" class="icon-btn" title="החלף רוחב קריאה" aria-label="החלף רוחב קריאה">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6v12M20 6v12M8 12h8M10 9l-2 3 2 3M14 9l2 3-2 3"/>
+        </svg>
+      </button>
+      <button id="btn-print" class="icon-btn" title="הדפסה / שמירה כ-PDF" aria-label="הדפסה">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+      </button>
+      <button id="btn-theme" class="icon-btn theme-btn" title="החלף מצב בהיר/כהה" aria-label="החלף ערכת נושא">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout" id="layout">
+    <aside class="sidebar" id="sidebar" aria-label="תוכן עניינים">
+      <div class="sidebar-header">תוכן עניינים</div>
+      <nav class="toc-nav" id="toc-nav"></nav>
+    </aside>
+
+    <main class="main-area" id="main-area">
+      <!-- Home view (when no file is selected) -->
+      <section class="home-view" id="home-view" hidden>
+        <div class="home-hero">
+          <h1>מציג Markdown מקומי</h1>
+          <p>מותאם לעברית (RTL אוטומטי), תרשימי Mermaid, התראות GitHub, נוסחאות וריענון חי.</p>
+          <form class="path-form" id="path-form">
+            <input type="text" id="path-input" dir="ltr" placeholder="הדבק נתיב מלא לקובץ .md (למשל C:\path\to\file.md)" autocomplete="off">
+            <button type="submit" class="primary-btn">פתח קובץ</button>
+          </form>
+          <div class="drop-hint" id="drop-zone">או גרור קובץ <code>.md</code> לכאן</div>
+        </div>
+
+        <div class="home-grid">
+          <div class="home-card">
+            <h2>קבצים שנפתחו לאחרונה</h2>
+            <ul class="file-list" id="recent-list">
+              <li class="muted-empty">עדיין לא נפתחו קבצים</li>
+            </ul>
+          </div>
+          <div class="home-card">
+            <h2>קבצי Antigravity אחרונים</h2>
+            <ul class="file-list" id="artifacts-list">
+              <li class="muted-empty">טוען...</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Document view -->
+      <div class="doc-wrapper" id="doc-wrapper" hidden>
+        <div class="doc-path-bar" id="doc-path-bar">
+          <code id="doc-full-path" dir="ltr"></code>
+          <button id="btn-copy-path" class="mini-btn" title="העתק נתיב">העתק נתיב</button>
+        </div>
+        <article class="markdown-body" id="content"></article>
+      </div>
+
+      <!-- Error view -->
+      <section class="error-box" id="error-box" hidden>
+        <h2 id="error-title">לא ניתן לפתוח את הקובץ</h2>
+        <p id="error-msg"></p>
+        <a href="/" class="primary-btn">חזרה לדף הבית</a>
+      </section>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-overlay-inner">שחרר קובץ <code>.md</code> כדי לפתוח</div>
+  </div>
+
+  <!-- Libraries via jsDelivr CDN (graceful fallback if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.4/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/common.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+  <script type="module" src="/static/viewer.js"></script>
+</body>
+</html>
